@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Andry Muda</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    },
+                    colors: {
+                        dark: '#050505',
+                        glass: 'rgba(255, 255, 255, 0.05)',
+                        'glass-hover': 'rgba(255, 255, 255, 0.1)',
+                        primary: '#6366f1', // Indigo
+                        accent: '#a855f7', // Purple
+                    },
+                    animation: {
+                        'spin-slow': 'spin 8s linear infinite',
+                        'blob': 'blob 7s infinite',
+                        'fade-in-up': 'fadeInUp 0.8s ease-out forwards',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0a0a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+        /* Utility for Glass effect */
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .text-gradient {
+            background: linear-gradient(to right, #818cf8, #c084fc, #2dd4bf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Hide Scrollbar for elements */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="antialiased relative selection:bg-primary selection:text-white">
+
+    <div class="fixed inset-0 z-[-1] overflow-hidden pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-[500px] h-[500px] bg-primary/20 rounded-full blur-[120px] animate-blob mix-blend-screen"></div>
+        <div class="absolute top-[20%] right-[-10%] w-[400px] h-[400px] bg-accent/20 rounded-full blur-[100px] animate-blob animation-delay-2000 mix-blend-screen"></div>
+        <div class="absolute bottom-[-10%] left-[20%] w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[120px] animate-blob animation-delay-4000 mix-blend-screen"></div>
+        <div class="absolute inset-0 opacity-[0.03]" style="background-image: url('https://grainy-gradients.vercel.app/noise.svg');"></div>
+    </div>
+
+    <audio id="bg-music" crossorigin="anonymous"></audio>
+
+    <nav id="navbar" class="fixed top-0 w-full z-50 transition-all duration-300 py-6 px-6 md:px-12">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('portfolio')">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-lg shadow-indigo-500/25">
+                    P
+                </div>
+                <span class="font-bold text-xl tracking-tight hidden sm:block">Portfolio.</span>
+            </div>
+
+            <div class="hidden md:flex items-center gap-8 glass-panel px-8 py-2.5 rounded-full shadow-2xl shadow-black/20">
+                <a href="#" onclick="scrollToSection('hero')" class="text-sm text-gray-300 hover:text-white transition-colors">Home</a>
+                <a href="#" onclick="scrollToSection('projects')" class="text-sm text-gray-300 hover:text-white transition-colors">Projects</a>
+                <a href="#" onclick="scrollToSection('experience')" class="text-sm text-gray-300 hover:text-white transition-colors">Experience</a>
+                <a href="#" onclick="scrollToSection('contact')" class="text-sm text-gray-300 hover:text-white transition-colors">Contact</a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <button id="btn-nav-music" onclick="navigateTo('music')" class="flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 hover:border-indigo-500/50 hover:bg-white/5 transition-all group">
+                    <i data-lucide="music" class="w-4 h-4 text-indigo-400 group-hover:scale-110 transition-transform"></i>
+                    <span class="text-sm font-medium">Music Hub</span>
+                </button>
+                
+                <button onclick="toggleMenu()" class="md:hidden p-2 rounded-full hover:bg-white/10 transition-colors">
+                    <i id="menu-icon" data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="mobile-menu" class="hidden absolute top-20 left-4 right-4 glass-panel rounded-2xl p-6 flex flex-col gap-4 md:hidden origin-top animate-fade-in-up">
+            <a href="#" onclick="scrollToSection('hero'); toggleMenu()" class="text-lg font-medium p-2 hover:bg-white/5 rounded-lg">Home</a>
+            <a href="#" onclick="scrollToSection('projects'); toggleMenu()" class="text-lg font-medium p-2 hover:bg-white/5 rounded-lg">Projects</a>
+            <a href="#" onclick="scrollToSection('contact'); toggleMenu()" class="text-lg font-medium p-2 hover:bg-white/5 rounded-lg">Contact</a>
+        </div>
+    </nav>
+
+    <main id="portfolio-view" class="pt-32 pb-20 px-6">
+        
+        <section id="hero" class="max-w-6xl mx-auto min-h-[70vh] flex flex-col md:flex-row items-center justify-center gap-12 mb-20">
+            <div class="flex-1 space-y-6 text-center md:text-left z-10">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 text-indigo-400 text-xs font-medium uppercase tracking-wider mb-2 animate-fade-in-up">
+                    
+                </div>
+                
+                <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight leading-[1.1] animate-fade-in-up" style="animation-delay: 100ms">
+                    Halo <br>
+                    <span class="text-gradient">Saya</span>
+                    <br> Andry Muda
+                </h1>
+                
+                <p class="text-lg text-gray-400 max-w-lg mx-auto md:mx-0 leading-relaxed animate-fade-in-up" style="animation-delay: 200ms">
+                    Saya seorang Frontend Developer & UI Designer yang berfokus pada performa, estetika UI yang bersih, dan interaksi pengguna yang seamless.
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center gap-4 pt-4 justify-center md:justify-start animate-fade-in-up" style="animation-delay: 300ms">
+                    <button onclick="scrollToSection('projects')" class="px-8 py-3.5 bg-white text-black font-bold rounded-full hover:scale-105 hover:shadow-[0_0_20px_rgba(255,255,255,0.3)] transition-all duration-300">
+                        Lihat Project
+                    </button>
+                    <!--button onclick="window.open('#', '_blank')" class="px-8 py-3.5 bg-white/5 border border-white/10 text-white font-medium rounded-full hover:bg-white/10 hover:border-white/20 transition-all flex items-center gap-2">
+                        <i data-lucide="github" class="w-4 h-4"></i> Github
+                    </button-->
+                </div>
+            </div>
+
+            <div class="flex-1 relative animate-fade-in-up" style="animation-delay: 400ms">
+                <div class="relative w-full aspect-square max-w-[500px] mx-auto">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-indigo-600 to-purple-600 rounded-full opacity-20 transform rotate-6 scale-90 blur-xl"></div>
+                    <div class="absolute inset-0 glass-panel rounded-full border-t border-white/20 transform -rotate-3 hover:rotate-0 transition-transform duration-500 flex items-center justify-center overflow-hidden group">
+                        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/60 z-10"></div>
+                        <img src="foto1.jpeg" alt="Code"
+                            class="w-full h-full object-cover opacity-60 group-hover:scale-100 transition-transform duration-700 rounded-full">
+                        
+                        <div class="absolute bottom-8 left-8 right-8 z-20">
+                            <div class="flex items-center gap-3 mb-3">
+                                <div class="p-2 bg-black/50 backdrop-blur rounded-lg border border-white/10">
+                                    <i data-lucide="code-2" class="text-indigo-400"></i>
+                                </div>
+                                </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="projects" class="max-w-6xl mx-auto mb-32">
+            <div class="mb-12 text-center reveal-on-scroll">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4">My Projects</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Beberapa hasil karya terbaik yang menggabungkan desain intuitif dan kode yang efisien.</p>
+            </div>
+
+            <div id="projects-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                
+                <div class="reveal-on-scroll group glass-panel rounded-2xl overflow-hidden border border-white/10 hover:border-white/20 transition-all duration-500 hover:shadow-2xl hover:shadow-indigo-500/10 flex flex-col h-full transform hover:-translate-y-2">
+                    
+                    <div class="h-52 w-full relative overflow-hidden">
+    
+                        <img src="logo mini.png" 
+                            alt="Project Screenshot" 
+                            class="w-full h-full object-cover opacity-60 group-hover:opacity-100 transition-opacity duration-500">
+                        
+                        <div class="absolute inset-0 bg-gradient-to-b from-transparent to-black/60 z-10"></div>
+                        
+                        <div class="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20"></div>
+                        
+                        <div class="absolute bottom-6 left-6 relative z-20 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                            <span class="text-[10px] font-bold text-white uppercase tracking-widest bg-black/40 px-3 py-1.5 rounded-full backdrop-blur-md border border-white/10">
+                                Kategori
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold mb-3 text-white group-hover:text-indigo-300 transition-colors">Website Penjualan Makanan</h3>
+                        <p class="text-gray-400 text-sm mb-6 flex-1 leading-relaxed">Deskripsi singkat tentang proyek ini,Untuk Jualan Pentol Meledak.</p>
+                        
+                        <a href="http://localhost/SABOAK/prestashop_1.6.1.24/pentol/" class="inline-flex items-center gap-2 text-sm font-semibold text-white mt-auto group/link">
+                            View Web <i data-lucide="arrow-right" class="w-4 h-4 group-hover/link:translate-x-1 transition-transform text-indigo-400"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="reveal-on-scroll group glass-panel rounded-2xl overflow-hidden border border-white/10 hover:border-white/20 transition-all duration-500 hover:shadow-2xl hover:shadow-indigo-500/10 flex flex-col h-full transform hover:-translate-y-2">
+                    <div class="h-52 w-full bg-gradient-to-br from-emerald-600 to-teal-500 p-6 flex items-end relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20"></div>
+                        <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500"></div>
+                        
+                        <div class="relative z-10 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                            <span class="text-[10px] font-bold text-white uppercase tracking-widest bg-black/40 px-3 py-1.5 rounded-full backdrop-blur-md border border-white/10">
+                                Kategori UI/UX
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold mb-3 text-white group-hover:text-indigo-300 transition-colors">Nama Proyek Kedua</h3>
+                        <p class="text-gray-400 text-sm mb-6 flex-1 leading-relaxed">Deskripsi singkat tentang proyek ini. Desain yang bersih dan transparan membuat pengalaman pengguna seamless.</p>
+                        
+                        <a href="#" class="inline-flex items-center gap-2 text-sm font-semibold text-white mt-auto group/link">
+                            View Case Study <i data-lucide="arrow-right" class="w-4 h-4 group-hover/link:translate-x-1 transition-transform text-indigo-400"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="reveal-on-scroll group glass-panel rounded-2xl overflow-hidden border border-white/10 hover:border-white/20 transition-all duration-500 hover:shadow-2xl hover:shadow-indigo-500/10 flex flex-col h-full transform hover:-translate-y-2">
+                    <div class="h-52 w-full bg-gradient-to-br from-purple-600 to-indigo-500 p-6 flex items-end relative overflow-hidden">
+                        <div class="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20"></div>
+                        <div class="absolute inset-0 bg-black/10 group-hover:bg-transparent transition-colors duration-500"></div>
+                        
+                        <div class="relative z-10 transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+                            <span class="text-[10px] font-bold text-white uppercase tracking-widest bg-black/40 px-3 py-1.5 rounded-full backdrop-blur-md border border-white/10">
+                                Kategori Mobile
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <div class="p-6 flex-1 flex flex-col">
+                        <h3 class="text-xl font-bold mb-3 text-white group-hover:text-indigo-300 transition-colors">Nama Proyek Ketiga</h3>
+                        <p class="text-gray-400 text-sm mb-6 flex-1 leading-relaxed">Proyek produktivitas yang dirancang untuk kecepatan dan efisiensi, memberikan pengalaman terbaik pada perangkat seluler.</p>
+                        
+                        <a href="#" class="inline-flex items-center gap-2 text-sm font-semibold text-white mt-auto group/link">
+                            View Case Study <i data-lucide="arrow-right" class="w-4 h-4 group-hover/link:translate-x-1 transition-transform text-indigo-400"></i>
+                        </a>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+        <section id="contact" class="max-w-6xl mx-auto mb-20">
+            <div class="glass-panel p-8 md:p-12 rounded-3xl relative overflow-hidden reveal-on-scroll">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-indigo-600/10 rounded-full blur-[80px] pointer-events-none"></div>
+                
+                <h2 class="text-3xl md:text-4xl font-bold text-center mb-12 text-gradient">
+                    Hubungi Saya
+                </h2>
+
+                <div class="flex flex-col md:flex-row gap-12">
+                    <div class="md:w-1/2">
+                        <h3 class="text-xl md:text-2xl font-semibold mb-6">Kirim Pesan</h3>
+                        <form class="space-y-5">
+                            <div>
+                                <label class="block text-gray-400 text-sm font-medium mb-2">Nama Lengkap</label>
+                                <input type="text" required placeholder="Nama Anda"
+                                    class="glass-panel w-full py-3 px-4 rounded-lg border border-white/10 bg-black/50 text-white placeholder-gray-500 focus:border-indigo-500 outline-none transition duration-300">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-sm font-medium mb-2">Email</label>
+                                <input type="email" required placeholder="email@example.com"
+                                    class="glass-panel w-full py-3 px-4 rounded-lg border border-white/10 bg-black/50 text-white placeholder-gray-500 focus:border-indigo-500 outline-none transition duration-300">
+                            </div>
+                            <div>
+                                <label class="block text-gray-400 text-sm font-medium mb-2">Pesan</label>
+                                <textarea rows="5" placeholder="Pesan Anda" required
+                                    class="glass-panel w-full py-3 px-4 rounded-lg border border-white/10 bg-black/50 text-white placeholder-gray-500 focus:border-indigo-500 outline-none transition duration-300"></textarea>
+                            </div>
+                            <button type="submit"
+                                class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-8 rounded-full transition duration-300 shadow-lg shadow-indigo-500/30 w-full md:w-auto">
+                                Kirim Pesan
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="md:w-1/2">
+                        <h3 class="text-xl md:text-2xl font-semibold mb-6">Informasi Kontak</h3>
+                        <div class="space-y-4 text-sm md:text-base text-gray-300">
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="mail" class="w-5 h-5 text-indigo-400 flex-shrink-0"></i>
+                                <span>andrymuda2@gmail.com</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="phone" class="w-5 h-5 text-indigo-400 flex-shrink-0"></i>
+                                <span>+62 852-XXXX-XXXX</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i data-lucide="map-pin" class="w-5 h-5 text-indigo-400 flex-shrink-0"></i>
+                                <span>Kupang, NTT , Indonesia</span>
+                            </div>
+                        </div>
+                        
+                        <h3 class="text-xl md:text-2xl font-semibold mt-10 mb-4">Media Sosial</h3>
+                        <div class="flex flex-wrap gap-4 text-2xl text-indigo-400">
+                            <a href="https://www.instagram.com/andrymuda_" target="_blank" class="hover:text-white transition transform hover:-translate-y-1">
+                                <i data-lucide="instagram" class="w-6 h-6"></i>
+                            </a>
+                            <a href="https://www.tiktok.com/@andry.muda" target="_blank" class="hover:text-white transition transform hover:-translate-y-1">
+                                <i data-lucide="send" class="w-6 h-6 rotate-[30deg]"></i> </a>
+                            <a href="https://youtube.com/@andrymuda6414" target="_blank" class="hover:text-white transition transform hover:-translate-y-1">
+                                <i data-lucide="youtube" class="w-6 h-6"></i>
+                            </a>
+                            <a href="https://twitter.com" target="_blank" class="hover:text-white transition transform hover:-translate-y-1">
+                                <i data-lucide="twitter" class="w-6 h-6"></i>
+                            </a>
+                            <a href="https://facebook.com" target="_blank" class="hover:text-white transition transform hover:-translate-y-1">
+                                <i data-lucide="facebook" class="w-6 h-6"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer class="text-center text-gray-500 py-12 border-t border-white/5">
+            <p>&copy; 2025 Portfolio. Andry Muda</p>
+
+        </footer>
+    </main>
+
+
+    <div id="music-view" class="hidden min-h-screen pt-24 pb-20 px-6 relative">
+        <div class="max-w-5xl mx-auto">
+            <div class="flex justify-between items-end mb-10">
+                <div>
+                    <h1 class="text-4xl md:text-6xl font-bold mb-2">My Playlist</h1>
+                    <p class="text-gray-400">Lagu coding favorit untuk menemani produktivitas.</p>
+                </div>
+                <label class="cursor-pointer glass-panel px-4 py-2 rounded-full hover:bg-white/5 transition flex items-center gap-2 text-sm">
+                    <input type="file" multiple accept="audio/*" onchange="handleFileUpload(event)" class="hidden">
+                    <i data-lucide="upload-cloud" class="w-4 h-4 text-indigo-400"></i> Upload Local MP3
+                </label>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                <div class="lg:col-span-5 order-2 lg:order-1">
+                    <div class="sticky top-32">
+                        <div class="relative w-full aspect-square rounded-3xl glass-panel border border-white/10 p-2 shadow-2xl overflow-hidden mb-8 group">
+                            <div id="music-glow" class="absolute inset-0 bg-indigo-500/30 blur-[60px] opacity-40 transition-all duration-700"></div>
+                            
+                            <div class="relative w-full h-full bg-black/40 rounded-2xl flex items-center justify-center overflow-hidden backdrop-blur-sm">
+                                <i id="music-disc-icon" data-lucide="disc-3" class="w-48 h-48 text-white/80 transition-all duration-700"></i>
+                            </div>
+
+                            <div class="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-6 backdrop-blur-[2px]">
+                                <button onclick="playPrev()" class="p-3 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-md transition-transform hover:scale-110">
+                                    <i data-lucide="skip-back" class="w-6 h-6"></i>
+                                </button>
+                                <button onclick="togglePlay()" class="p-4 rounded-full bg-white text-black hover:scale-110 transition-transform shadow-lg shadow-white/20">
+                                    <i id="play-btn-large-icon" data-lucide="play" class="w-8 h-8 fill-current"></i>
+                                </button>
+                                <button onclick="playNext()" class="p-3 rounded-full bg-white/10 hover:bg-white/20 text-white backdrop-blur-md transition-transform hover:scale-110">
+                                    <i data-lucide="skip-forward" class="w-6 h-6"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="text-center space-y-2">
+                            <h2 id="music-title-large" class="text-2xl font-bold truncate">Select a song</h2>
+                            <p id="music-artist-large" class="text-gray-400 text-lg">Artist Name</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-7 order-1 lg:order-2">
+                    <div class="glass-panel rounded-3xl p-6 min-h-[500px]">
+                        <div class="flex items-center justify-between mb-6 text-sm text-gray-400 uppercase tracking-wider font-semibold">
+                            <span>Queue</span>
+                            <span id="playlist-count">0 Songs</span>
+                        </div>
+                        <div id="playlist-container" class="space-y-3 max-h-[60vh] overflow-y-auto pr-2 custom-scrollbar">
+                            </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="mini-player" class="fixed bottom-6 left-1/2 transform -translate-x-1/2 z-50 transition-all duration-500">
+        <div id="mini-player-container" class="bg-black/80 backdrop-blur-xl border border-white/10 shadow-2xl shadow-black/50 overflow-hidden flex items-center justify-center gap-3 p-3 w-14 h-14 rounded-full transition-all duration-500 cursor-pointer hover:border-indigo-500/50">
+            
+            <div class="relative w-10 h-10 flex-shrink-0 flex items-center justify-center bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full" onclick="togglePlay()">
+                <div id="mini-ping" class="absolute inset-0 rounded-full border border-white opacity-0 animate-ping hidden"></div>
+                <i id="mini-play-icon" data-lucide="music" class="w-5 h-5 text-white"></i>
+            </div>
+
+            <div id="mini-info" class="hidden flex-col min-w-[120px] max-w-[200px]" onclick="navigateTo('music')">
+                <span id="mini-title" class="text-xs font-bold text-white truncate block">Song Title</span>
+                <span id="mini-artist" class="text-[10px] text-gray-400 truncate block">Artist Name</span>
+            </div>
+
+            <div id="mini-controls" class="hidden items-center gap-2 border-l border-white/10 pl-3">
+                <button onclick="playPrev()" class="text-gray-400 hover:text-white transition"><i data-lucide="skip-back" class="w-4 h-4"></i></button>
+                <button onclick="togglePlay()" class="text-white hover:text-indigo-400 transition"><i data-lucide="pause" class="w-4 h-4 fill-current"></i></button>
+                <button onclick="playNext()" class="text-gray-400 hover:text-white transition"><i data-lucide="skip-forward" class="w-4 h-4"></i></button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // --- DATA ---
+        const experienceData = [
+            {
+                year: "2023 - Sekarang",
+                role: "Frontend Engineer",
+                company: "Tech StartUp Indo",
+                description: "Mengembangkan fitur utama aplikasi web menggunakan React dan meningkatkan performa website sebesar 40%."
+            },
+            {
+                year: "2021 - 2023",
+                role: "Junior Web Developer",
+                company: "Digital Agency",
+                description: "Bekerja sama dengan desainer untuk mengubah desain Figma menjadi kode HTML/CSS yang responsif."
+            }
+        ];
+
+        // Default Demo Tracks
+        const musicTracks = [
+            { id: 1, title: "Chill Lofi Beat", artist: "Creative Commons", duration: "3:45", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", coverColor: "bg-indigo-500" },
+            { id: 2, title: "Night Coding", artist: "Synthwave", duration: "4:20", url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3", coverColor: "bg-purple-500" }
+        ];
+
+        // --- STATE ---
+        let currentTrackIndex = 0;
+        let isPlaying = false;
+        let currentPage = 'portfolio';
+
+        // --- DOM REFERENCES ---
+        const audioRef = document.getElementById('bg-music');
+        const navbar = document.getElementById('navbar');
+        const portfolioView = document.getElementById('portfolio-view');
+        const musicView = document.getElementById('music-view');
+        const btnNavMusic = document.getElementById('btn-nav-music');
+
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderExperience();
+            renderPlaylist(); // Init playlist
+            updatePlayerUI(); // Init player visual state
+            
+            // Setup Audio End Listener
+            audioRef.addEventListener('ended', playNext);
+            
+            // Initialize Icons
+            lucide.createIcons();
+
+            // Setup Scroll Observer
+            setupObserver();
+        });
+
+        // --- RENDER FUNCTIONS (UPDATED FOR NEW UI) ---
+        function renderExperience() {
+            const container = document.getElementById('experience-container');
+            // Menghapus fungsi renderExperience yang lama karena bagian Experience diganti Contact.
+            // Biarkan kosong agar tidak ada konten render, kecuali Anda ingin menampilkan Experience di tempat lain.
+            // Karena Experience dihapus, kita tidak perlu memanggil ini, tapi karena Anda tidak meminta hapus data exp, kita biarkan kosong saja.
+            // container.innerHTML = experienceData.map(...
+        }
+
+        function renderPlaylist() {
+            const container = document.getElementById('playlist-container');
+            document.getElementById('playlist-count').innerText = `${musicTracks.length} Songs`;
+
+            container.innerHTML = musicTracks.map((track, index) => {
+                const isActive = currentTrackIndex === index;
+                const activeClass = isActive ? 'bg-indigo-500/20 border-indigo-500/50' : 'bg-transparent border-transparent hover:bg-white/5';
+                const textClass = isActive ? 'text-indigo-400' : 'text-gray-200';
+                const subTextClass = isActive ? 'text-indigo-300/70' : 'text-gray-500';
+                
+                const playingVisual = isActive && isPlaying ? `
+                    <div class="flex gap-[3px] items-end h-4">
+                        <div class="w-1 bg-indigo-400 animate-[bounce_1s_infinite]"></div>
+                        <div class="w-1 bg-indigo-400 animate-[bounce_1.2s_infinite]"></div>
+                        <div class="w-1 bg-indigo-400 animate-[bounce_0.8s_infinite]"></div>
+                    </div>
+                ` : `<span class="text-xs font-mono text-gray-500">${index + 1}</span>`;
+
+                return `
+                <div onclick="playTrack(${index})" 
+                     class="p-3 rounded-xl flex items-center justify-between cursor-pointer transition-all border ${activeClass} group">
+                    <div class="flex items-center gap-4">
+                        <div class="w-8 h-8 rounded flex items-center justify-center">
+                            ${playingVisual}
+                        </div>
+                        <div class="overflow-hidden">
+                            <h4 class="font-bold text-sm ${textClass} truncate">${track.title}</h4>
+                            <p class="text-xs ${subTextClass} truncate">${track.artist}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-4">
+                        <span class="text-xs text-gray-500 font-mono">${track.duration}</span>
+                        <div class="opacity-0 group-hover:opacity-100 transition-opacity">
+                            <i data-lucide="play-circle" class="w-4 h-4 text-gray-400"></i>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // --- MUSIC LOGIC ---
+        function handleFileUpload(event) {
+            const files = event.target.files;
+            if (!files.length) return;
+
+            const colors = ["bg-indigo-500", "bg-purple-500", "bg-cyan-500", "bg-rose-500", "bg-emerald-500", "bg-orange-500"];
+
+            Array.from(files).forEach((file, index) => {
+                const objectUrl = URL.createObjectURL(file);
+                const fileName = file.name.replace(/\.[^/.]+$/, ""); // Remove extension
+
+                const newTrack = {
+                    id: Date.now() + index,
+                    title: fileName,
+                    artist: "Local Upload",
+                    duration: "--:--",
+                    url: objectUrl,
+                    coverColor: colors[Math.floor(Math.random() * colors.length)]
+                };
+
+                musicTracks.push(newTrack);
+            });
+
+            renderPlaylist();
+            lucide.createIcons();
+            event.target.value = ''; // Reset input
+        }
+
+        function playTrack(index) {
+            currentTrackIndex = index;
+            if (currentTrackIndex < 0) currentTrackIndex = musicTracks.length - 1;
+            if (currentTrackIndex >= musicTracks.length) currentTrackIndex = 0;
+
+            const track = musicTracks[currentTrackIndex];
+            audioRef.src = track.url;
+            audioRef.play().then(() => {
+                isPlaying = true;
+                updatePlayerUI();
+            }).catch(e => {
+                console.log("Autoplay blocked", e);
+                isPlaying = false;
+                updatePlayerUI();
+            });
+            updatePlayerUI();
+        }
+
+        function togglePlay() {
+            if (!audioRef.src) {
+                playTrack(0);
+                return;
+            }
+
+            if (isPlaying) {
+                audioRef.pause();
+                isPlaying = false;
+            } else {
+                audioRef.play();
+                isPlaying = true;
+            }
+            updatePlayerUI();
+        }
+
+        function playNext() {
+            playTrack((currentTrackIndex + 1) % musicTracks.length);
+        }
+
+        function playPrev() {
+            playTrack((currentTrackIndex - 1 + musicTracks.length) % musicTracks.length);
+        }
+
+        function updatePlayerUI() {
+            const track = musicTracks[currentTrackIndex];
+            
+            // 1. Update Floating Mini Player
+            const miniContainer = document.getElementById('mini-player-container');
+            const miniPing = document.getElementById('mini-ping');
+            const miniPlayIcon = document.getElementById('mini-play-icon');
+            const miniInfo = document.getElementById('mini-info');
+            const miniControls = document.getElementById('mini-controls');
+            const miniTitle = document.getElementById('mini-title');
+            const miniArtist = document.getElementById('mini-artist');
+
+            miniTitle.innerText = track ? track.title : "No Music";
+            miniArtist.innerText = track ? track.artist : "";
+
+            if (isPlaying) {
+                miniContainer.className = "bg-black/90 backdrop-blur-xl border border-indigo-500/30 shadow-[0_0_30px_rgba(99,102,241,0.3)] overflow-hidden flex items-center gap-3 p-2 pr-6 rounded-full transition-all duration-500";
+                miniPing.classList.remove('hidden');
+                miniPlayIcon.classList.add('animate-pulse');
+                miniInfo.classList.remove('hidden');
+                miniInfo.classList.add('flex');
+                miniControls.classList.remove('hidden');
+                miniControls.classList.add('flex');
+                
+                if (currentPage === 'music') {
+                    document.getElementById('mini-player').classList.add('translate-y-20', 'opacity-0');
+                } else {
+                    document.getElementById('mini-player').classList.remove('translate-y-20', 'opacity-0');
+                }
+
+            } else {
+                miniContainer.className = "bg-black/80 backdrop-blur-md border border-white/10 shadow-lg overflow-hidden flex items-center justify-center gap-3 p-2 w-12 h-12 rounded-full transition-all duration-500 hover:scale-110";
+                miniPing.classList.add('hidden');
+                miniPlayIcon.classList.remove('animate-pulse');
+                miniInfo.classList.add('hidden');
+                miniInfo.classList.remove('flex');
+                miniControls.classList.add('hidden');
+                miniControls.classList.remove('flex');
+                
+                if (currentPage === 'music') {
+                    document.getElementById('mini-player').classList.add('translate-y-20', 'opacity-0');
+                } else {
+                    document.getElementById('mini-player').classList.remove('translate-y-20', 'opacity-0');
+                }
+            }
+
+            // 2. Update Music Page Elements
+            if(track) {
+                const glow = document.getElementById('music-glow');
+                const discIcon = document.getElementById('music-disc-icon');
+                const titleLarge = document.getElementById('music-title-large');
+                const artistLarge = document.getElementById('music-artist-large');
+                const playBtnLargeIcon = document.getElementById('play-btn-large-icon');
+
+                titleLarge.innerText = track.title;
+                artistLarge.innerText = track.artist;
+                
+                glow.className = `absolute inset-0 blur-[80px] opacity-40 transition-colors duration-1000 ${track.coverColor} ${isPlaying ? 'animate-pulse' : ''}`;
+
+                if (isPlaying) {
+                    discIcon.classList.add('animate-spin-slow');
+                    discIcon.classList.add('text-indigo-400');
+                    playBtnLargeIcon.setAttribute('data-lucide', 'pause'); 
+                } else {
+                    discIcon.classList.remove('animate-spin-slow');
+                    discIcon.classList.remove('text-indigo-400');
+                    playBtnLargeIcon.setAttribute('data-lucide', 'play');
+                }
+            }
+            
+            renderPlaylist();
+            lucide.createIcons();
+        }
+
+        // --- NAVIGATION ---
+        function navigateTo(page) {
+            currentPage = page;
+            
+            if (page === 'music') {
+                portfolioView.classList.add('hidden');
+                musicView.classList.remove('hidden');
+                musicView.classList.add('animate-fade-in-up');
+                
+                btnNavMusic.className = "flex items-center gap-2 px-5 py-2 rounded-full border transition-all bg-indigo-500 text-white shadow-[0_0_20px_rgba(99,102,241,0.5)] border-transparent";
+                
+                navbar.classList.add('bg-black/80', 'backdrop-blur-md', 'border-b', 'border-white/5');
+                window.scrollTo(0,0);
+            } else {
+                musicView.classList.add('hidden');
+                portfolioView.classList.remove('hidden');
+                
+                btnNavMusic.className = "flex items-center gap-2 px-4 py-2 rounded-full border border-white/10 hover:border-indigo-500/50 hover:bg-white/5 transition-all text-gray-300";
+                
+                handleScroll(); 
+            }
+            updatePlayerUI();
+            lucide.createIcons();
+        }
+
+        function scrollToSection(id) {
+            navigateTo('portfolio');
+            setTimeout(() => {
+                const el = document.getElementById(id);
+                if (el) {
+                    const y = el.getBoundingClientRect().top + window.scrollY - 100;
+                    window.scrollTo({top: y, behavior: 'smooth'});
+                }
+            }, 100);
+        }
+
+        function toggleMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('menu-icon');
+            
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                icon.setAttribute('data-lucide', 'x');
+                navbar.classList.add('bg-black');
+            } else {
+                menu.classList.add('hidden');
+                icon.setAttribute('data-lucide', 'menu');
+                if(window.scrollY < 50) navbar.classList.remove('bg-black');
+            }
+            lucide.createIcons();
+        }
+
+        // --- SCROLL EFFECTS ---
+        function handleScroll() {
+            if (currentPage === 'music') return;
+
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-black/80', 'backdrop-blur-md', 'border-b', 'border-white/5', 'shadow-lg');
+                navbar.classList.remove('py-6');
+                navbar.classList.add('py-4');
+            } else {
+                navbar.classList.remove('bg-black/80', 'backdrop-blur-md', 'border-b', 'border-white/5', 'shadow-lg');
+                navbar.classList.add('py-6');
+                navbar.classList.remove('py-4');
+            }
+        }
+
+        function setupObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.1 });
+
+            document.querySelectorAll('.reveal-on-scroll').forEach((el) => {
+                observer.observe(el);
+            });
+        }
+
+        window.addEventListener('scroll', handleScroll);
+    </script>
+</body>
+</html>
